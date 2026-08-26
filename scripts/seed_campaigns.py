@@ -16,7 +16,7 @@ from datetime import datetime
 
 from app.db.database import SessionLocal
 from app.models.campaign import Campaign, CampaignMembers
-from app.models.enums import Role
+from app.models.enums import CampaignRole
 from app.models.user import Users
 
 
@@ -51,10 +51,13 @@ def create_campaign(db, name, description, owner):
     db.add(campaign)
     db.flush()
     print(f"  + Tạo chiến dịch: {name} (owner: {owner.email})")
+
+    # Owner tự động trở thành thành viên với vai trò OWNER
+    create_member(db, campaign, owner, CampaignRole.OWNER)
     return campaign
 
 
-def create_member(db, campaign, user, role=Role.USER):
+def create_member(db, campaign, user, role=CampaignRole.MEMBER):
     """Thêm thành viên nếu chưa tồn tại."""
     member = db.query(CampaignMembers).filter(
         CampaignMembers.campaign_id == campaign.id,
@@ -73,7 +76,7 @@ def create_member(db, campaign, user, role=Role.USER):
     )
     db.add(member)
     db.flush()
-    print(f"  + Thêm thành viên: {user.email} vào '{campaign.name}'")
+    print(f"  + Thêm thành viên: {user.email} vào '{campaign.name}' (role: {role.value})")
     return member
 
 

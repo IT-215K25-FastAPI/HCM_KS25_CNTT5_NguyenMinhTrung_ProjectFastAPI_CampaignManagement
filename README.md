@@ -68,6 +68,7 @@
 
 ### POST /campaigns - Tạo chiến dịch
 - [ ] **Đúng:** user A đăng nhập tạo `{"name":"Du lịch Đà Nẵng"}` → **201**, `owner_id` = id của A
+- [ ] **Đúng:** A tự động xuất hiện trong `GET /campaigns/{id}/members` với **role = OWNER**
 - [ ] **Lỗi:** A tạo lại đúng tên "Du lịch Đà Nẵng" → **409**
 - [ ] **Lỗi:** tên rỗng `""` hoặc toàn dấu cách `"   "` → **422**
 - [ ] **Lỗi:** tên quá 100 ký tự → **422**
@@ -100,13 +101,13 @@
 ## 4️ Campaign Members (Thành viên)
 
 ### POST /campaigns/{id}/members - Thêm thành viên
-- [ ] **Đúng:** user A thêm `{"user_id": <id B>}` → **201**
+- [ ] **Đúng:** user A thêm `{"user_id": <id B>}` → **201**, B có **role = MEMBER** (mặc định)
 - [ ] **Lỗi:** thêm lại B lần nữa → **409** "đã là thành viên"
 - [ ] **Lỗi:** `user_id` không tồn tại → **404**
 - [ ] **Lỗi:** user B (không phải owner) thêm → **403**
 
 ### GET /campaigns/{id}/members - Danh sách thành viên
-- [ ] **Đúng:** user A hoặc B → **200**, có `user_id` + `role`
+- [ ] **Đúng:** user A hoặc B → **200**, có `user_id` + `role` (owner = **OWNER**, thành viên = **MEMBER**)
 - [ ] **Lỗi:** user C (ngoài) → **403**
 
 ### DELETE /campaigns/{id}/members/{user_id} - Xóa thành viên

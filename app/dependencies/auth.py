@@ -15,7 +15,7 @@ def get_current_user(
     credentials: HTTPAuthorizationCredentials | None = Depends(security),
     db: Session = Depends(get_db),
 ) -> Users:
-
+    
     # 1. Kiểm tra có token được gửi lên không
     if credentials is None:
         raise HTTPException(

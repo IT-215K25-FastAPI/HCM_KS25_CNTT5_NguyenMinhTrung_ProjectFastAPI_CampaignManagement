@@ -1,13 +1,13 @@
 from pydantic import BaseModel, ConfigDict
 from datetime import datetime
-from app.models.user import Role
+from app.models.enums import CampaignRole
 
 
 class CampaignMembersBase(BaseModel):
     """Chứa các field DÙNG CHUNG cho cả Create/Update/Response."""
     campaign_id: int
     user_id: int
-    role: Role = Role.USER
+    role: CampaignRole = CampaignRole.MEMBER
 
 
 class CampaignMembersCreate(CampaignMembersBase):
@@ -19,7 +19,7 @@ class CampaignMembersUpdate(CampaignMembersBase):
     """Cập nhật: GHI ĐÈ (override) MỌI field của Base thành OPTIONAL."""
     campaign_id: int | None = None
     user_id: int | None = None
-    role: Role | None = None
+    role: CampaignRole | None = None
 
 
 class CampaignMembersResponse(CampaignMembersBase):
@@ -31,8 +31,9 @@ class CampaignMembersResponse(CampaignMembersBase):
 
 
 class AddMemberRequest(BaseModel):
-    """Body khi POST /campaigns/{id}/members (campaign_id lấy từ URL)."""
+    """Body khi POST /campaigns/{id}/members (campaign_id lấy từ URL).
+    role mặc định MEMBER."""
     user_id: int
-    role: Role = Role.USER
+    role: CampaignRole = CampaignRole.MEMBER
 
 

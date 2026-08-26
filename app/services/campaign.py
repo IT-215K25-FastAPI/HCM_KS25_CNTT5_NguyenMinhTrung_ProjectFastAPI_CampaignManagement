@@ -1,9 +1,10 @@
 from sqlalchemy.orm import Session
-from sqlalchemy import select, or_
+from sqlalchemy import select, or_, func
 from datetime import datetime
 
 from app.core.exception import ExistedRequest
 from app.models.campaign import Campaign, CampaignMembers
+from app.models.enums import CampaignRole
 from app.models.user import Users
 from app.schemas.campaign import CampaignCreate, CampaignUpdate
 
@@ -30,6 +31,17 @@ def created_campaign(db: Session, data: CampaignCreate, current_user: Users):
     )
 
     db.add(new_campaign)
+    db.flush()  # lấy id campaign trước khi thêm owner vào bảng member
+
+    # Owner tự động trở thành thành viên của chiến dịch với vai trò OWNER
+    owner_member = CampaignMembers(
+        campaign_id=new_campaign.id,
+        user_id=current_user.id,
+        role=CampaignRole.OWNER,
+        joined_at=datetime.now(),
+    )
+    db.add(owner_member)
+
     db.commit()
     db.refresh(new_campaign)
 

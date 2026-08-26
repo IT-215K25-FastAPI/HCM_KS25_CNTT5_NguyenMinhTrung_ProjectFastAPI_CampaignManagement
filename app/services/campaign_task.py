@@ -108,32 +108,26 @@ def update_campaign_task(db: Session, task: CampaignTasks, data: CampaignTasksUp
     """Cập nhật đầu việc: chỉ các field ĐƯỢC GỬI LÊN (khác None) mới đổi.
     Nếu gán assignee thì phải là thành viên của chiến dịch."""
     # 1. Nếu có gán người thực hiện (assignee) -> phải là thành viên của chiến dịch
-    if data.assignee_id is not None:
+    update_data = data.model_dump(exclude_unset=True)
+
+    if "assignee_id" in update_data and update_data["assignee_id"] is not None:
+        assignee_id = update_data["assignee_id"]
+
         member = db.scalar(
             select(CampaignMembers).where(
                 CampaignMembers.campaign_id == task.campaign_id,
-                CampaignMembers.user_id == data.assignee_id,
+                CampaignMembers.user_id == assignee_id,
             )
         )
+
         if member is None:
-            raise BadRequest(message="Người được giao việc phải là thành viên của chiến dịch")
-        task.assignee_id = data.assignee_id
+            raise BadRequest(
+                message="Người được giao việc phải là thành viên của chiến dịch"
+            )
 
     # 2. Cập nhật từng trường được gửi lên
-    if data.title is not None:
-        task.title = data.title
-
-    if data.description is not None:
-        task.description = data.description
-
-    if data.due_date is not None:
-        task.due_date = data.due_date
-
-    if data.priority is not None:
-        task.priority = data.priority
-
-    if data.status is not None:
-        task.status = data.status
+    for field, value in update_data.items():
+        setattr(task, field, value)
 
     db.commit()
     db.refresh(task)

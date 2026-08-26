@@ -3,7 +3,7 @@ from sqlalchemy.orm import Mapped, mapped_column, relationship
 from app.db.database import Base
 from datetime import datetime
 
-from app.models.enums import Role
+from app.models.enums import Role, CampaignRole
 
 
 class Campaign(Base):
@@ -41,7 +41,7 @@ class CampaignMembers(Base):
         ForeignKey("Campaigns.id", ondelete="CASCADE"), nullable=False
     )
     user_id: Mapped[int] = mapped_column(ForeignKey("Users.id"), nullable=False)
-    role: Mapped[Role] = mapped_column(Enum(Role), nullable=False)
+    role: Mapped[CampaignRole] = mapped_column(Enum(CampaignRole), nullable=False)
     joined_at: Mapped[datetime] = mapped_column(nullable=False)
 
     campaigns: Mapped["Campaign"] = relationship(back_populates="campaign_members")

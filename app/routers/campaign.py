@@ -95,13 +95,21 @@ def get_campaign_detail(
     )
 
 
-# PUT /campaigns/{id} - cập nhật chiến dịch (chỉ OWNER)
+# PUT / PATCH /campaigns/{id} - cập nhật chiến dịch (chỉ OWNER)
+# Đặc tả API yêu cầu cả PUT lẫn PATCH, logic y hệt nhau
 @router.put(
     "/campaigns/{campaign_id}",
     response_model=ResponseSchema[CampaignResponse],
     tags=["Campaigns"],
-    summary="Cập nhật chiến dịch",
+    summary="Cập nhật chiến dịch (PUT)",
     description="Chỉ OWNER mới được cập nhật. Chỉ cập nhật các field được gửi lên (khác None).",
+)
+@router.patch(
+    "/campaigns/{campaign_id}",
+    response_model=ResponseSchema[CampaignResponse],
+    tags=["Campaigns"],
+    summary="Cập nhật chiến dịch (PATCH)",
+    description="Logic y hệt PUT: chỉ OWNER mới được cập nhật, chỉ cập nhật các field được gửi lên (khác None).",
 )
 def update_campaign_endpoint(
     rq: Request,
