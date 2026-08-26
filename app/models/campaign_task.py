@@ -10,7 +10,10 @@ class CampaignTasks(Base):
     __tablename__ = "CampaignTasks"
 
     id: Mapped[int] = mapped_column(primary_key=True)
-    campaign_id: Mapped[int] = mapped_column(ForeignKey("Campaigns.id"), nullable=False)
+    # ondelete="CASCADE": ở cấp DATABASE, xóa Campaign thì task cũng bị xóa
+    campaign_id: Mapped[int] = mapped_column(
+        ForeignKey("Campaigns.id", ondelete="CASCADE"), nullable=False
+    )
     title: Mapped[str] = mapped_column(String(100), nullable=False)
     description: Mapped[str] = mapped_column(Text, nullable=True)
     assignee_id: Mapped[int] = mapped_column(ForeignKey("Users.id"), nullable=True)

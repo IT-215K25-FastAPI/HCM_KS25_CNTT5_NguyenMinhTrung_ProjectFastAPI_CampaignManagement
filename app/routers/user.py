@@ -10,11 +10,16 @@ from app.models.user import Users
 from app.schemas.user import UserResponse
 from app.services.user import get_user_list
 
-router = APIRouter(tags=['user'])
+router = APIRouter(tags=["Users"])
 
 
 # GET /users/me - trả thông tin người dùng hiện tại (ai đăng nhập cũng dùng được)
-@router.get("/users/me", response_model=ResponseSchema[UserResponse])
+@router.get(
+    "/users/me",
+    response_model=ResponseSchema[UserResponse],
+    summary="Thông tin cá nhân",
+    description="Trả thông tin user đang đăng nhập. KHÔNG lộ password_hash.",
+)
 def get_my_profile(
     rq: Request, current_user: Users = Depends(get_current_user),
 ):
@@ -28,7 +33,14 @@ def get_my_profile(
         timestamp=datetime.now().isoformat()
     )
 
-@router.get("/users", response_model=ResponseSchema[list[UserResponse]])
+
+@router.get(
+    "/users",
+    response_model=ResponseSchema[list[UserResponse]],
+    summary="Danh sách người dùng (Admin)",
+    description="Chỉ ADMIN mới được xem. Hỗ trợ tìm theo tên/email, lọc trạng thái hoạt động, "
+                "phân trang skip/limit.",
+)
 def get_users(
     rq: Request,
     search: str | None = Query(default=None, description="Tìm theo tên hoặc email"),

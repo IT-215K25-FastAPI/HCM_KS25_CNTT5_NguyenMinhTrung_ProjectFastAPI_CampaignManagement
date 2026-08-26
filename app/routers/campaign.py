@@ -14,11 +14,19 @@ from app.schemas.campaign_member import CampaignMembersResponse, AddMemberReques
 from app.services.campaign import created_campaign, get_campaign_list, update_campaign, delete_campaign
 from app.services.campaign_member import add_campaign_member, remove_campaign_member, get_campaign_members
 
-router = APIRouter(tags=["Campaign"])
+router = APIRouter()
 
 
 # POST /campaigns - user đăng nhập tạo chiến dịch và tự động trở thành OWNER
-@router.post("/campaigns", response_model=ResponseSchema[CampaignResponse], status_code=status.HTTP_201_CREATED)
+@router.post(
+    "/campaigns",
+    response_model=ResponseSchema[CampaignResponse],
+    status_code=status.HTTP_201_CREATED,
+    tags=["Campaigns"],
+    summary="Tạo chiến dịch",
+    description="User đăng nhập tạo chiến dịch và tự động trở thành OWNER. "
+                "Trùng tên với chiến dịch cùng owner sẽ trả lỗi 409.",
+)
 def create_campaign(
     rq: Request,
     data: CampaignCreate,
@@ -38,7 +46,14 @@ def create_campaign(
 
 
 # GET /campaigns - danh sách chiến dịch user là OWNER/MEMBER + search theo tên
-@router.get("/campaigns", response_model=ResponseSchema[list[CampaignResponse]])
+@router.get(
+    "/campaigns",
+    response_model=ResponseSchema[list[CampaignResponse]],
+    tags=["Campaigns"],
+    summary="Danh sách chiến dịch",
+    description="Chỉ trả các chiến dịch mà user đang đăng nhập là OWNER hoặc MEMBER. "
+                "Hỗ trợ tìm kiếm theo tên chiến dịch (?search=...).",
+)
 def get_campaigns(
     rq: Request,
     search: str | None = Query(default=None, description="Tìm theo tên chiến dịch"),
@@ -58,7 +73,14 @@ def get_campaigns(
 
 
 # GET /campaigns/{id} - chi tiết chiến dịch (chỉ thành viên/owner mới xem được)
-@router.get("/campaigns/{campaign_id}", response_model=ResponseSchema[CampaignResponse])
+@router.get(
+    "/campaigns/{campaign_id}",
+    response_model=ResponseSchema[CampaignResponse],
+    tags=["Campaigns"],
+    summary="Chi tiết chiến dịch",
+    description="Chỉ thành viên hoặc OWNER của chiến dịch mới xem được. "
+                "Không phải thành viên trả 403, chiến dịch không tồn tại trả 404.",
+)
 def get_campaign_detail(
     rq: Request,
     campaign: Campaign = Depends(get_campaign_member),
@@ -74,7 +96,13 @@ def get_campaign_detail(
 
 
 # PUT /campaigns/{id} - cập nhật chiến dịch (chỉ OWNER)
-@router.put("/campaigns/{campaign_id}", response_model=ResponseSchema[CampaignResponse])
+@router.put(
+    "/campaigns/{campaign_id}",
+    response_model=ResponseSchema[CampaignResponse],
+    tags=["Campaigns"],
+    summary="Cập nhật chiến dịch",
+    description="Chỉ OWNER mới được cập nhật. Chỉ cập nhật các field được gửi lên (khác None).",
+)
 def update_campaign_endpoint(
     rq: Request,
     data: CampaignUpdate,
@@ -94,7 +122,13 @@ def update_campaign_endpoint(
 
 
 # DELETE /campaigns/{id} - xóa chiến dịch (chỉ OWNER)
-@router.delete("/campaigns/{campaign_id}")
+@router.delete(
+    "/campaigns/{campaign_id}",
+    response_model=ResponseSchema[None],
+    tags=["Campaigns"],
+    summary="Xóa chiến dịch",
+    description="Chỉ OWNER mới được xóa. Member và task của chiến dịch sẽ tự bị xóa theo (cascade).",
+)
 def delete_campaign_endpoint(
     rq: Request,
     db: Session = Depends(get_db),
@@ -113,7 +147,14 @@ def delete_campaign_endpoint(
 
 
 # POST /campaigns/{id}/members - owner thêm thành viên (không cho thêm trùng)
-@router.post("/campaigns/{campaign_id}/members", response_model=ResponseSchema[CampaignMembersResponse], status_code=status.HTTP_201_CREATED)
+@router.post(
+    "/campaigns/{campaign_id}/members",
+    response_model=ResponseSchema[CampaignMembersResponse],
+    status_code=status.HTTP_201_CREATED,
+    tags=["Campaign Members"],
+    summary="Thêm thành viên",
+    description="Chỉ OWNER mới thêm được. User đã là thành viên trả 409, user không tồn tại trả 404.",
+)
 def add_member(
     rq: Request,
     data: AddMemberRequest,
@@ -133,7 +174,14 @@ def add_member(
 
 
 # DELETE /campaigns/{id}/members/{user_id} - owner xóa thành viên
-@router.delete("/campaigns/{campaign_id}/members/{user_id}")
+@router.delete(
+    "/campaigns/{campaign_id}/members/{user_id}",
+    response_model=ResponseSchema[None],
+    tags=["Campaign Members"],
+    summary="Xóa thành viên",
+    description="Chỉ OWNER mới xóa được. Không cho xóa chính owner (trả 400), "
+                "user không phải thành viên trả 404.",
+)
 def remove_member(
     rq: Request,
     user_id: int,
@@ -153,7 +201,13 @@ def remove_member(
 
 
 # GET /campaigns/{id}/members - danh sách thành viên và role (chỉ member/owner xem được)
-@router.get("/campaigns/{campaign_id}/members", response_model=ResponseSchema[list[CampaignMembersResponse]])
+@router.get(
+    "/campaigns/{campaign_id}/members",
+    response_model=ResponseSchema[list[CampaignMembersResponse]],
+    tags=["Campaign Members"],
+    summary="Danh sách thành viên",
+    description="Chỉ thành viên/owner mới xem được danh sách. Trả về user_id và role trong chiến dịch.",
+)
 def get_members(
     rq: Request,
     db: Session = Depends(get_db),
@@ -169,5 +223,3 @@ def get_members(
         path=rq.url.path,
         timestamp=datetime.now().isoformat()
     )
-
-

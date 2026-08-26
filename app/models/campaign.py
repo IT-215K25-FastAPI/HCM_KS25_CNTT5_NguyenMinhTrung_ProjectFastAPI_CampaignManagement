@@ -16,15 +16,30 @@ class Campaign(Base):
     created_at: Mapped[datetime] = mapped_column(nullable=False)
 
     user: Mapped["Users"] = relationship(back_populates="campaigns")
-    campaign_members: Mapped[list["CampaignMembers"]] = relationship(back_populates="campaigns")
-    campaign_tasks: Mapped[list["CampaignTasks"]] = relationship(back_populates="campaigns")
+
+    # cascade="all, delete-orphan":
+    # khi xóa Campaign thì tự xóa luôn các member của nó
+    campaign_members: Mapped[list["CampaignMembers"]] = relationship(
+        back_populates="campaigns",
+        cascade="all, delete-orphan",
+    )
+
+    # cascade="all, delete-orphan":
+    # khi xóa Campaign thì tự xóa luôn các task của nó
+    campaign_tasks: Mapped[list["CampaignTasks"]] = relationship(
+        back_populates="campaigns",
+        cascade="all, delete-orphan",
+    )
 
 
 class CampaignMembers(Base):
     __tablename__ = "CampaignMembers"
 
     id: Mapped[int] = mapped_column(primary_key=True)
-    campaign_id: Mapped[int] = mapped_column(ForeignKey("Campaigns.id"), nullable=False)
+    # ondelete="CASCADE": ở cấp DATABASE, xóa Campaign thì member cũng bị xóa
+    campaign_id: Mapped[int] = mapped_column(
+        ForeignKey("Campaigns.id", ondelete="CASCADE"), nullable=False
+    )
     user_id: Mapped[int] = mapped_column(ForeignKey("Users.id"), nullable=False)
     role: Mapped[Role] = mapped_column(Enum(Role), nullable=False)
     joined_at: Mapped[datetime] = mapped_column(nullable=False)

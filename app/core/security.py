@@ -8,6 +8,9 @@ def hash_password(password: str) -> str:
     return hashed_password.decode("utf-8")
 
 def verify_password(password: str, password_hash: str) -> bool:
-    return checkpw(password.encode("utf-8"), password_hash.encode("utf-8"))
+    try:
+        return checkpw(password.encode("utf-8"), password_hash.encode("utf-8"))
+    except ValueError:
+        return False
 
 

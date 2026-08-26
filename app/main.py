@@ -13,6 +13,7 @@ from app.db.database import Base, engine
 from app.routers.auth import router as auth_router
 from app.routers.user import router as user_router
 from app.routers.campaign import router as campaign_router
+from app.routers.campaign_task import router as campaign_task_router
 from app import models  # noqa: F401 - import models để Base.metadata biết các bảng
 
 app = FastAPI(title="Campaign Management API", description="API quản lý chiến dịch và công việc", version="1.1.1")
@@ -36,4 +37,5 @@ def check_health():
 app.include_router(router=auth_router)
 app.include_router(router=user_router)
 app.include_router(router=campaign_router)
+app.include_router(router=campaign_task_router)
 
